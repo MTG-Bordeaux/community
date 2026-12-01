@@ -1,0 +1,12 @@
+firstname: Iuliia
+lastname: Mazur
+photo: /speakers/iuliia-mazur.webp
+role: Data Analyst
+company: 
+    name: Thélio
+    link: https://www.thelio.fr/
+    logo: /companies/thelio.svg
+talks: [12, 28]
+socials:
+    - type: LINKEDIN
+      link: https://www.linkedin.com/in/iuliia-mazur/

@@ -1,0 +1,23 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@theme static {
+  --font-sans: 'Public Sans', sans-serif;
+
+  /* The four colors of the MTG logo. */
+  --color-mtg-yellow: #ffc20e;
+  --color-mtg-green: #00963a;
+  --color-mtg-blue: #0450d9;
+  --color-mtg-red: #e92228;
+}
+
+/* The four colors of the logo, side by side. */
+@utility mtg-stripe {
+  background-image: linear-gradient(
+    to right,
+    var(--color-mtg-yellow) 25%,
+    var(--color-mtg-green) 25% 50%,
+    var(--color-mtg-blue) 50% 75%,
+    var(--color-mtg-red) 75%
+  );
+}
