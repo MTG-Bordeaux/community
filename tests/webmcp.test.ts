@@ -94,7 +94,11 @@ test('invalid input is an explicit error, not an empty result', async () => {
     ['search-talks', 'azure'],
     ['list-events', { status: 'soon' }],
     ['get-event', {}],
-    ['get-speaker', { slug: '   ' }]
+    ['get-speaker', { slug: '   ' }],
+    ['search-talks', { query: null }],
+    ['search-talks', { limit: null }],
+    ['get-community-info', { constructor: true }],
+    ['get-community-info', { ['x'.repeat(5000)]: 1 }]
   ]
   for (const [name, input] of cases) {
     const result = await call(name, input)

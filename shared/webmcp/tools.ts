@@ -58,6 +58,8 @@ class ToolError extends Error {
 const fail = (code: string, message: string) => JSON.stringify({ ok: false, error: { code, message } })
 
 const MAX_TEXT = 200
+// Unknown input names are echoed in errors, which must stay within the response cap.
+const MAX_KEY_ECHO = 60
 
 function validate(input: unknown, properties: Record<string, Property>, required: string[]): Args {
   if (input == null) input = {}
@@ -66,12 +68,14 @@ function validate(input: unknown, properties: Record<string, Property>, required
   }
   const args: Args = {}
   for (const [key, value] of Object.entries(input as Args)) {
-    const property = properties[key]
+    const property = Object.hasOwn(properties, key) ? properties[key] : undefined
     if (!property) {
       const allowed = Object.keys(properties).join(', ') || 'none'
-      throw new ToolError('invalid_input', `Unknown input "${key}". Allowed inputs: ${allowed}.`)
+      const name = key.length > MAX_KEY_ECHO ? `…` : key
+      throw new ToolError('invalid_input', `Unknown input "${name}". Allowed inputs: ${allowed}.`)
     }
-    if (value == null) continue
+    // An omitted optional input is fine; an explicit null is not a valid value of any declared type.
+    if (value === undefined) continue
     if (property.type === 'string') {
       if (typeof value !== 'string') throw new ToolError('invalid_input', `"${key}" must be a string.`)
       const trimmed = value.trim()

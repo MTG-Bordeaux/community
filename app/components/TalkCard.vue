@@ -14,7 +14,7 @@ defineProps<{
 
 <template>
   <article class="group relative flex h-full flex-col rounded-xl bg-default p-5 ring ring-default transition hover:ring-primary/50 sm:p-6">
-    <p v-if="event" class="relative mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+    <p v-if="event" class="relative z-10 mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
       <NuxtLink :to="`/events/${event.id}`" class="font-medium text-toned hover:text-primary">{{ event.name }}</NuxtLink>
       <span aria-hidden="true">·</span>
       <time :datetime="event.date">{{ formatDateFr(event.date) }}</time>
