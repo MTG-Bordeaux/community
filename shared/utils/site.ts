@@ -1,9 +1,20 @@
+export const siteName = 'MTG Bordeaux'
+export const siteFullName = 'Microsoft Tech Group: Bordeaux'
+export const siteDescription = 'Communauté technique bordelaise autour des technologies Microsoft. Meetups gratuits, talks et replays.'
+
 export const callForSpeakersUrl = 'https://sessionize.com/mtg/'
 export const meetupUrl = 'https://www.meetup.com/mtg-bordeaux/'
 export const contactEmail = 'bordeaux@mtg-france.org'
 
-// Where to join and follow the group, shown on the home page and in the footer.
-export const communityLinks = [
+export interface CommunityLink {
+  label: string
+  description: string
+  to: string
+  icon: string
+}
+
+// Where to join and follow the group, shown on the home page, in the footer and in the WebMCP catalog.
+export const communityLinks: CommunityLink[] = [
   { label: 'Meetup', description: 'Inscrivez-vous aux prochains événements.', to: meetupUrl, icon: 'i-simple-icons-meetup' },
   { label: 'Call for speakers', description: 'Proposez un talk sur Sessionize.', to: callForSpeakersUrl, icon: 'i-lucide-mic' },
   { label: 'LinkedIn', description: 'Suivez les annonces du groupe.', to: 'https://www.linkedin.com/company/mtg-bordeaux', icon: 'i-simple-icons-linkedin' },
