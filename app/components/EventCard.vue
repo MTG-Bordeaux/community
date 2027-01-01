@@ -1,55 +1,82 @@
 <script setup lang="ts">
-import type { MeetupEvent } from '~/composables/useEvents'
-import { isUpcoming } from '~/utils/format'
+import type { MeetupEvent, Speaker, Talk } from '#shared/utils/community'
+import { dateParts, isUpcoming, plural, youtubeThumbnail } from '~/utils/format'
 
-const props = defineProps<{ event: MeetupEvent }>()
+const props = defineProps<{
+  event: MeetupEvent
+  talks?: Talk[]
+  speakers?: Speaker[]
+}>()
 
-const date = computed(() => new Date(props.event.date))
-const upcoming = computed(() => isUpcoming(props.event.date))
+const today = useToday()
+const date = computed(() => dateParts(props.event.date))
+const upcoming = computed(() => isUpcoming(props.event.date, today.value))
+const thumbnail = computed(() => youtubeThumbnail(props.event.replay))
 </script>
 
 <template>
-  <UCard
-    class="flex h-full flex-col transition hover:shadow-lg hover:ring-primary/40"
-    :ui="{ body: 'flex-1', footer: 'flex flex-wrap gap-2' }"
-  >
-    <div class="flex gap-4">
-      <div class="flex w-14 shrink-0 flex-col items-center self-start rounded-lg bg-primary/10 py-2 text-primary">
-        <span class="text-2xl leading-none font-bold">{{ date.getDate() }}</span>
-        <span class="mt-1 text-xs font-medium uppercase">{{ date.toLocaleDateString('fr-FR', { month: 'short' }) }}</span>
-        <span class="text-xs text-muted">{{ date.getFullYear() }}</span>
+  <article class="card-lift group relative flex h-full flex-col overflow-hidden rounded-xl bg-default ring ring-default hover:ring-primary/50">
+    <div class="relative aspect-video overflow-hidden bg-elevated">
+      <img
+        v-if="thumbnail"
+        :src="thumbnail"
+        alt=""
+        loading="lazy"
+        class="size-full object-cover transition duration-300 group-hover:scale-105"
+      >
+      <div v-else class="flex size-full items-center justify-center">
+        <img src="/logo.svg" alt="" class="size-16 opacity-70">
       </div>
-      <div class="min-w-0">
-        <UBadge v-if="upcoming" color="success" variant="subtle" size="sm" class="mb-1.5">À venir</UBadge>
-        <h3 class="leading-snug font-semibold text-highlighted">
-          <NuxtLink :to="`/events/${event.id}`" class="hover:text-primary">{{ event.name }}</NuxtLink>
-        </h3>
-        <p class="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted">
-          <span v-if="event.location" class="flex items-center gap-1">
-            <UIcon name="i-lucide-map-pin" class="size-4 shrink-0" />{{ event.location }}
-          </span>
-          <span v-if="event.talks?.length" class="flex items-center gap-1">
-            <UIcon name="i-lucide-presentation" class="size-4 shrink-0" />
-            {{ event.talks.length }} talk{{ event.talks.length > 1 ? 's' : '' }}
-          </span>
-        </p>
+
+      <div class="absolute top-3 left-3 flex min-w-13 flex-col items-center rounded-lg bg-default px-2 py-1.5 shadow-md ring ring-default">
+        <span class="text-xl leading-none font-bold text-highlighted">{{ date.day }}</span>
+        <span class="mt-0.5 text-[0.7rem] font-semibold text-primary uppercase">{{ date.month }}</span>
+        <span class="text-[0.7rem] leading-tight text-muted">{{ date.year }}</span>
       </div>
-    </div>
 
-    <div v-if="event.partners?.length" class="mt-4 flex flex-wrap gap-2">
-      <PartnerLogo v-for="p in event.partners" :key="p.name" :partner="p" size="sm" />
-    </div>
-
-    <template #footer>
-      <UButton :to="`/events/${event.id}`" icon="i-lucide-arrow-right" trailing size="sm">
-        Voir le détail
-      </UButton>
-      <UButton v-if="event.replay" :to="event.replay" target="_blank" icon="i-lucide-play" variant="outline" color="neutral" size="sm">
+      <UBadge v-if="upcoming" color="success" variant="solid" class="absolute top-3 right-3">À venir</UBadge>
+      <UBadge v-else-if="event.replay" color="neutral" variant="solid" icon="i-lucide-play" class="absolute right-3 bottom-3">
         Replay
-      </UButton>
-      <UButton v-if="event.url" :to="event.url" target="_blank" icon="i-simple-icons-meetup" variant="ghost" color="neutral" size="sm">
-        {{ upcoming ? "S'inscrire" : 'Meetup' }}
-      </UButton>
-    </template>
-  </UCard>
+      </UBadge>
+    </div>
+
+    <div class="flex flex-1 flex-col p-5">
+      <h3 class="leading-snug font-semibold text-highlighted">
+        <NuxtLink :to="`/events/${event.id}`" class="after:absolute after:inset-0 group-hover:text-primary">
+          {{ event.name }}
+        </NuxtLink>
+      </h3>
+      <p class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted">
+        <span v-if="event.location" class="flex items-center gap-1">
+          <UIcon name="i-lucide-map-pin" class="size-4 shrink-0" />{{ event.location }}
+        </span>
+        <span v-if="talks?.length" class="flex items-center gap-1">
+          <UIcon name="i-lucide-presentation" class="size-4 shrink-0" />{{ plural(talks.length, 'talk') }}
+        </span>
+      </p>
+
+      <ul v-if="talks?.length" class="mt-3 space-y-1.5 text-sm text-toned">
+        <li v-for="t in talks.slice(0, 3)" :key="t.id" class="flex gap-2">
+          <span class="mt-2 size-1 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+          <span class="line-clamp-1">{{ t.title }}</span>
+        </li>
+      </ul>
+
+      <div v-if="speakers?.length || event.partners.length" class="mt-auto flex items-center justify-between gap-3 pt-5">
+        <UAvatarGroup v-if="speakers?.length" :max="4" size="sm">
+          <UAvatar v-for="s in speakers" :key="s.slug" :src="s.photo" :alt="s.name" loading="lazy" />
+        </UAvatarGroup>
+        <div class="relative ml-auto flex flex-wrap justify-end gap-1.5">
+          <BrandLogo
+            v-for="p in event.partners.slice(0, 2)"
+            :key="p.name"
+            :name="p.name"
+            :logo="p.logo"
+            :link="p.link"
+            size="sm"
+          />
+        </div>
+      </div>
+    </div>
+  </article>
 </template>

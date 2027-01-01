@@ -7,17 +7,18 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
+    "test": "node --test \"tests/**/*.test.ts\"",
     "test:event-composer:ui": "node .github/extensions/event-composer/tests/run-ui-smoke.mjs",
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
-    "@iconify-json/lucide": "^1.2.161",
-    "@iconify-json/simple-icons": "^1.2.104",
-    "@nuxt/content": "^3.17.0",
-    "@nuxt/ui": "^4.13.1",
-    "nuxt": "^4.7.0",
-    "vue": "^3.5.46",
-    "vue-router": "^5.5.3"
+    "@iconify-json/lucide": "^1.2.170",
+    "@iconify-json/simple-icons": "^1.2.108",
+    "@nuxt/content": "^3.17.1",
+    "@nuxt/ui": "^4.13.3",
+    "nuxt": "^4.7.1",
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.7"
   },
   "packageManager": "pnpm@12.10.1",
   "devDependencies": {

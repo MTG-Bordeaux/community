@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { communityLinks, contactEmail } from '~/utils/links'
+import { communityLinks, contactEmail, siteFullName } from '#shared/utils/site'
 
 const columns = [
   {
@@ -7,6 +7,7 @@ const columns = [
     children: [
       { label: 'Accueil', to: '/' },
       { label: 'Événements', to: '/events' },
+      { label: 'Talks', to: '/talks' },
       { label: 'Speakers', to: '/speakers' }
     ]
   },
@@ -17,6 +18,12 @@ const columns = [
       .map(({ label, to, icon }) => ({ label, to, icon, target: '_blank' }))
   }
 ]
+
+// The year is only known for sure in the browser of the visitor.
+const year = ref<number>()
+onMounted(() => {
+  year.value = new Date().getFullYear()
+})
 </script>
 
 <template>
@@ -30,7 +37,7 @@ const columns = [
               <span>MTG<span class="text-mtg-red">:</span>Bordeaux</span>
             </div>
             <p class="mt-4 max-w-sm text-sm text-muted">
-              Microsoft Tech Group: Bordeaux, la communauté technique bordelaise autour des technologies
+              {{ siteFullName }}, la communauté technique bordelaise autour des technologies
               Microsoft. Membre de MTG:France.
             </p>
             <UButton
@@ -48,7 +55,7 @@ const columns = [
     </template>
 
     <template #left>
-      <p class="text-sm text-muted">© {{ new Date().getFullYear() }} MTG Bordeaux</p>
+      <p class="text-sm text-muted">{{ year ? `© ${year} MTG Bordeaux` : '© MTG Bordeaux' }}</p>
     </template>
 
     <template #right>
